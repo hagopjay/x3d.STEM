@@ -18,3 +18,6 @@ studies/research-loom/web/bank/*.json
 !studies/research-loom/web/bank/index.json
 studies/research-loom/exports/
 studies/research-loom/docs/assets/*.png
+
+# OBrian v1: the 41 MB of generated scenes live only in the hosted copies (docs/studies/obrian/v1/scenes); rebuild with build/build_scenes.py, bound by scenes/scene-receipts.json
+studies/obrian/v1/scenes/*.x3d

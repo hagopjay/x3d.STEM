@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X3D Atmosphere–Ocean Atlas</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fa;--fg:#101828;--mut:#4a5568;--card:#fff;--ln:#d5dbe6;--ac:#0a7ea4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070c16;--fg:#e8eefc;--mut:#9aa8c4;--card:#0f1726;--ln:#1f2b44;--ac:#4cc9f0}}
+:root[data-theme="dark"]{--bg:#070c16;--fg:#e8eefc;--mut:#9aa8c4;--card:#0f1726;--ln:#1f2b44;--ac:#4cc9f0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:.2em 0}h2{margin:1.6em 0 .4em;font-size:1.25rem}
+p.l{color:var(--mut);max-width:70ch}
+#v{position:relative;border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:#02050c}
+x3d-canvas{display:block;width:100%;height:min(66vh,560px)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{background:var(--card);color:var(--fg);border:1px solid var(--ln);border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);color:#031018;border-color:var(--ac);font-weight:600}
+#st{position:absolute;left:12px;bottom:10px;font-size:.8rem;color:#9fb3d9;pointer-events:none}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.c b{display:block;font-size:1.35rem;color:var(--ac);font-variant-numeric:tabular-nums}.c span{font-size:.85rem;color:var(--mut)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem}
+td,th{border-bottom:1px solid var(--ln);padding:8px 10px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+a{color:var(--ac)}small{color:var(--mut)}
+</style></head><body><main>
+<h1>X3D Atmosphere–Ocean Atlas</h1>
+<p class="l">Two physically-parameterised scenes — a hurricane over a warm ocean and a warm-core ocean eddy — written as <b>plain ISO X3D</b> (volume rendering, line sets, elevation grids, routed animation) and drawn live by X_ITE. Drag to orbit, scroll to zoom. Every number below the viewer is computed from the same functions that generated the scene.</p>
+<div class="bar" role="group" aria-label="Scene"><button id="bA" aria-pressed="true">Hurricane + cold wake</button><button id="bB" aria-pressed="false">Ocean eddy (0–800 m)</button></div>
+<div id="v"><x3d-canvas aria-label="Interactive X3D scene"></x3d-canvas><div id="st">loading X_ITE…</div></div>
+<p><small id="cap"></small></p>
+<h2>Witnesses (computed, not claimed)</h2>
+<div class="g" id="w"></div>
+
+<h2>What the three repositories establish</h2>
+<div class="tw"><table><tr><th>Repo</th><th>What it contributes to this field</th></tr>
+<tr><td><a href="https://github.com/hagopjay/x3d_mcp">x3d_mcp</a></td><td>MCP server that lets an LLM generate, validate and convert spec-compliant X3D (XML, JSON, ClassicVRML) against ISO/IEC 19775. The fork adds ROUTE-order, colour-range, USE/DEF-type and GaussianSplats checks, a repair tool, and evidence tools with byte-located witnesses. For forecasting centres: a model can author a scene, and a validator — not trust — says whether it is legal.</td></tr>
+<tr><td><a href="https://github.com/hagopjay/x3d-blender-io">x3d-blender-io</a></td><td>X3D 4.0/4.1 exporter+importer for Blender: physically based materials, ROUTE-driven animation round-trip, HAnim, and native Blender 5.3 Gaussian-splat PointClouds ⇄ X3D 4.1 <code>GaussianSplats</code> (all 16 SH fields). Cinematic Cycles/EEVEE hero renders and interactive web scenes come from one asset.</td></tr>
+<tr><td><a href="https://github.com/hagopjay/x3d.loom">x3d.loom</a></td><td>A method for worlds that “carry their own evidence”: laws, gates, receipts, and a science playbook (exact references, convergence, invariants, controls that must fail, units, reproducibility). Studies include geotiling, engineering/underwater, MuJoCo/PhysX physics, deterministic replay across hosts. Its own Fault Court is candid: on 43 faults both formats can state, glTF’s checker caught 41 vs X3D’s 29 — evidence discipline is built in, not assumed.</td></tr></table></div>
+
+<h2>Where X3D can leapfrog current practice</h2>
+<div class="tw"><table><tr><th>Need</th><th>X3D capability (standard / viewer)</th><th>Status</th></tr>
+<tr><td>Reflectivity, humidity, ocean temperature volumes</td><td>VolumeData, IsoSurfaceVolumeData, SegmentedVolumeData, 3D transfer functions, shaded/tone-mapped/edge styles</td><td>ISO 19775-1; X_ITE level 4</td></tr>
+<tr><td>Radiance-field storm/cloud capture</td><td>GaussianSplats node (anisotropic splats, SH colour)</td><td>4.1 draft, experimental; Blender 5.3 round-trip</td></tr>
+<tr><td>Glass-like ocean, clearcoat, dispersion</td><td>PhysicalMaterial + X_ITE extension nodes</td><td>PBR standard; extensions experimental</td></tr>
+<tr><td>Declarative time &amp; behaviour</td><td>TimeSensor / interpolators / ROUTE; sliders and picking without app code</td><td>Standard; validator checks ROUTE order</td></tr>
+<tr><td>Provenance &amp; audit</td><td>Metadata nodes + Loom receipts, hashes and witnesses; x3d_mcp semantic checks</td><td>Working tooling (this page is a small example)</td></tr>
+<tr><td>Archive for decades</td><td>Royalty-free ISO format with XML/JSON/binary encodings; no plug-in, no vendor runtime</td><td>Standard</td></tr></table></div>
+
+<h2>Honest limits</h2>
+<p class="l">These fields are idealised analytic models (Holland 1980 wind profile; Gaussian eddy over a thermocline), not assimilated observations, and vertical scale is exaggerated (stated in each caption). A real pipeline would convert GRIB/NetCDF/Zarr to voxel textures and line sets offline, then validate with x3d_mcp. WebGL volume throughput, 3D-texture size and Gaussian-splat maturity are the live engineering risks; the proposals above are roadmap, not shipped claims.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/x_ite@16.6.0/dist/x_ite.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),H=(h,s=1,v=1)=>{const f=n=>{const k=(n+h*6)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5),f(3),f(1)]};
+const hex=(r,g,b,a)=>"0x"+(((r*255)<<24|(g*255)<<16|(b*255)<<8|a*255)>>>0).toString(16).padStart(8,"0");
+const cl=x=>Math.max(0,Math.min(1,x)),f3=x=>x.toFixed(3);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// ---- Scene A: Holland vortex over ocean (1 unit = 10 km; heights x3 exaggerated)
+const Rm=3.5,Bh=1.6,dP=7000,rho=1.15,VA=Math.sqrt(Bh*dP/(rho*Math.E));
+const V=r=>{const x=Math.pow(Rm/Math.max(r,.05),Bh);return Math.sqrt(Bh*dP/rho*x*Math.exp(-x))};
+const A={cap:"Holland (1980) vortex: Rm 35 km, B 1.6, Δp 70 hPa. Streamlines coloured by speed (blue→magenta, 0–70 m/s); volume = idealised radar reflectivity with eyewall, anvil and spiral rainbands; sea surface coloured by SST with a cold wake. Height ×3.",
+dims:[40,16,40],lim:20,
+vox:(x,z,y)=>{const r=Math.hypot(x,y),th=Math.atan2(y,x),zk=z;const R=Rm*1.1+.12*zk;
+ let d=Math.exp(-((r-R)/1)**2)*(zk<14?1:.3)+.6*Math.pow(Math.max(0,Math.cos(2*(th-1.3*Math.log(Math.max(r,.1)/Rm)))),3)*Math.exp(-((r-8)/4)**2)*(zk<8?1:0)+.5*Math.exp(-((zk-13)**2)/4)*Math.exp(-r/9);
+ d*=cl((r-Rm*.6)/1.2);d=cl(d);const c=H(.33-.33*d-(d>.8?.2*(d-.8)/.2:0));return hex(...c,Math.pow(d,1.3)*.6)},
+vmax:(k)=>k,
+lines(){const P=[];const dt=90;for(let s=0;s<110;s++){let r=13+rnd()*6,th=rnd()*6.283,z=.3+rnd()*2.5;const L=[];
+ for(let i=0;i<460;i++){const v=V(r),zz=z,ur=-.28*v*Math.exp(-zz/2.5)+(zz>11?.45*v*cl((zz-11)/3):0),w=zz<14?7.5*Math.exp(-((r-Rm*1.15)/1.2)**2):0;
+  L.push([r*Math.cos(th),z*.3,r*Math.sin(th),cl(Math.hypot(v,ur,w)/70)]);r+=ur*dt/1e4;th+=v/(Math.max(r,.3)*1e4)*dt;z+=w*dt/1e3;if(r<Rm*.45||r>23||z>16)break}
+ if(L.length>8)P.push(L)}return P},
+sea(x,y){const r=Math.hypot(x,y),t=cl((29-4.2*Math.exp(-((r-Rm*1.2)/2.4)**2)*(.6+.4*Math.sin(Math.atan2(y,x)))-24.5)/5);return{h:(.03+.004*V(r))*Math.sin(3.1*x+2.3*y),c:H(.6-.58*t,.85,.9)}},
+wit:()=>{let m=0;for(let r=.05;r<30;r+=.01)m=Math.max(m,V(r));return[["Peak wind, sampled vs analytic",m.toFixed(2)+" vs "+VA.toFixed(2)+" m/s","|error| "+Math.abs(m-VA).toExponential(1)],["Saffir–Simpson category",VA>=70?"Cat 5":VA>=58?"Cat 4":VA>=50?"Cat 3":"≤ Cat 2","from V_max = √(BΔp/ρe)"]]}};
+// ---- Scene B: warm-core eddy (1 unit = 10 km horizontal; depth 800 m -> 4.8 units)
+const Rb=8,Vb=1.1,Vt=r=>Vb*(r/Rb)*Math.exp(.5-(r/Rb)**2/2);
+const T=(r,d)=>4+20*Math.exp(-d/250)+5*Math.exp(-(r/Rb)**2)*Math.exp(-((d-150)/250)**2);
+const B={cap:"Warm-core ring eddy (Gulf-Stream style): radius 80 km, ΔT +5 °C at ~150 m over a thermocline, geostrophic swirl up to 1.1 m/s decaying with depth. Streamlines coloured by speed; volume coloured by temperature (4–29 °C), opaque only where the eddy anomaly lives. Depth ×6 vs horizontal; sea-surface height exaggerated.",
+dims:[40,16,40],lim:20,
+vox:(x,z,y)=>{const r=Math.hypot(x,y),d=z*50,t=T(r,d),an=5*Math.exp(-(r/Rb)**2)*Math.exp(-((d-150)/250)**2)/5;return hex(...H(.64-.64*cl((t-4)/25),.9,1),cl(an)**.8*.75)},
+lines(){const P=[];for(let k=0;k<64;k++){const r0=2+rnd()*11,d0=rnd()*500;let th=rnd()*6.283,r=r0,d=d0;const L=[];for(let i=0;i<260;i++){const v=Vt(r)*Math.exp(-d/400);L.push([r*Math.cos(th),-d*.006,r*Math.sin(th),cl(v/1.1)]);th+=v/(r*1e4)*3600;d+=.4*(r<Rb?1:-.4)*Math.sin(i/40);d=Math.max(0,Math.min(790,d))}P.push(L)}return P},
+sea(x,y){const r=Math.hypot(x,y);return{h:.6*Math.exp(-(r/Rb)**2)+.02*Math.sin(2.4*x+1.7*y),c:H(.6-.58*cl((T(r,0)-24)/5+.1),.8,.95)}},
+wit:()=>{let m=0;for(let r=.05;r<30;r+=.01)m=Math.max(m,Vt(r));return[["Peak swirl, sampled vs analytic",m.toFixed(3)+" vs "+Vb.toFixed(3)+" m/s","at r = R"],["Eddy core anomaly at 150 m","+"+(T(0,150)-T(40,150)).toFixed(2)+" °C","vs far field"]]}};
+function xml(S,B2){const[nx,nh,ny]=S.dims,n=61,sp=2*S.lim/(n-1);let ov="",hs=[],cs=[];
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=S.sea(-S.lim+i*sp,-S.lim+j*sp);hs.push(f3(q.h));cs.push(q.c.map(f3).join(" "))}
+ let px=[];for(let k=0;k<ny;k++)for(let j=0;j<nh;j++)for(let i=0;i<nx;i++)px.push(S.vox(-S.lim+(i+.5)*2*S.lim/nx,j*(B2?800:18)/nh/(B2?50:1)*(B2?1:1)*(B2?1:1)||0,-S.lim+(k+.5)*2*S.lim/ny));
+ const Ls=S.lines();let co=[],ci=[],cc=[],o=0;Ls.forEach(L=>{L.forEach(p=>{co.push(p.slice(0,3).map(f3).join(" "));cc.push(H(.66-.66*p[3]-(p[3]>.85?.1:0),1,1).map(f3).join(" "));ci.push(o++)});ci.push(-1)});
+ const H0=B2?"-2.4":"2.6",VH=B2?4.8:4.8*(18/16)/1;
+ return{xml:`<X3D profile='Full' version='4.0'><Scene><NavigationInfo type='"EXAMINE" "ANY"' headlight='false'/><Background skyColor='.01 .02 .05'/><Viewpoint position='0 20 46' orientation='1 0 0 -.4' description='Overview'/><DirectionalLight direction='-.4 -1 -.3' intensity='.9'/><DirectionalLight direction='.5 -.2 .8' intensity='.3'/>
+<Transform><Shape><Appearance><Material diffuseColor='1 1 1' transparency='.18'/></Appearance><ElevationGrid xDimension='${n}' zDimension='${n}' xSpacing='${sp}' zSpacing='${sp}' solid='false' colorPerVertex='true' creaseAngle='1.2' height='${hs.join(" ")}' ><Color color='${cs.join(",")}'/></ElevationGrid></Shape></Transform>
+<Transform DEF='R' translation='0 0 0'><Transform translation='0 ${H0} 0'><VolumeData dimensions='${2*S.lim} ${VH.toFixed(2)} ${2*S.lim}'><PixelTexture3D containerField='voxels' image='${nx} ${nh} ${ny} 4 ${px.join(" ")}'/></VolumeData></Transform>
+<Shape><Appearance><Material emissiveColor='1 1 1'/></Appearance><IndexedLineSet colorPerVertex='true' coordIndex='${ci.join(" ")}'><Coordinate point='${co.join(",")}'/><Color color='${cc.join(",")}'/></IndexedLineSet></Shape></Transform>
+<TimeSensor DEF='T' cycleInterval='${B2?240:70}' loop='true'/><OrientationInterpolator DEF='O' key='0 .25 .5 .75 1' keyValue='0 1 0 0 0 1 0 1.5708 0 1 0 3.1416 0 1 0 4.7124 0 1 0 6.2832'/>
+<ROUTE fromNode='T' fromField='fraction_changed' toNode='O' toField='set_fraction'/><ROUTE fromNode='O' fromField='value_changed' toNode='R' toField='rotation'/></Scene></X3D>`,
+ stats:{pts:co.length,vox:px.length,kb:0,ls:Ls.length}}}
+let cv,cur="A";
+async function show(k){cur=k;$("bA").setAttribute("aria-pressed",k=="A");$("bB").setAttribute("aria-pressed",k=="B");$("st").textContent="building…";
+ const S=k=="A"?A:B;seed=7;await new Promise(r=>setTimeout(r,20));
+ try{const o=xml(S,k=="B");o.stats.kb=Math.round(o.xml.length/1024);$("cap").textContent=S.cap;
+  const rows=[...S.wit(),["Streamlines / vertices",o.stats.ls+" / "+o.stats.pts.toLocaleString(),"IndexedLineSet, per-vertex colour"],["Voxels · scene size",o.stats.vox.toLocaleString()+" · "+o.stats.kb.toLocaleString()+" KB","VolumeData + PixelTexture3D, one X3D file"]];
+  $("w").innerHTML=rows.map(r=>`<div class="c"><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span></div>`).join("");
+  const b=cv.browser,sc=await b.createX3DFromString(o.xml);await b.replaceWorld(sc);$("st").textContent="X_ITE · drag to orbit";}
+ catch(e){$("st").textContent="Render error: "+(e&&e.message||e);console.error(e)}}
+addEventListener("load",()=>{cv=document.querySelector("x3d-canvas");$("bA").onclick=()=>show("A");$("bB").onclick=()=>show("B");show("A")});
+</script></body></html>
