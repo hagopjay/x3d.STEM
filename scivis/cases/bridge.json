@@ -1,0 +1,52 @@
+{
+ "case": "bridge",
+ "title": "A bridge that finds its own shape",
+ "source": "Computed here: SIMP topology optimisation, 8-node bricks, quarter model",
+ "url": "https://doi.org/10.1007/s00158-010-0594-7",
+ "licence": "original",
+ "cite": "method after Andreassen et al., Structural and Multidisciplinary Optimization 43, 1 (2011)",
+ "units": "dimensionless; one cube is one unit",
+ "grid": [
+  60,
+  38,
+  8
+ ],
+ "material_share": 0.085,
+ "steps": 60,
+ "display": "Surface where density crosses one half. Mirrored across mid-span and centreline.",
+ "witnesses": [
+  {
+   "id": "equilibrium_residual",
+   "observed": 1.7949839789027035e-10,
+   "rule": "at most",
+   "limit": 1e-06,
+   "pass": true,
+   "note": "worst relative force imbalance over all steps"
+  },
+  {
+   "id": "work_equals_energy",
+   "observed": 2.8181941255359013e-11,
+   "rule": "at most",
+   "limit": 1e-05,
+   "pass": true,
+   "note": "load times movement against stored strain energy"
+  },
+  {
+   "id": "stiffer_than_even_spread",
+   "observed": 41.48641040619151,
+   "rule": "at least",
+   "limit": 3,
+   "pass": true,
+   "note": "first design (material spread evenly) against last, same material"
+  },
+  {
+   "id": "still_grey",
+   "observed": 0.031030701754385964,
+   "rule": "at most",
+   "limit": 0.12,
+   "pass": true,
+   "note": "share of cubes that are neither solid nor empty at the end"
+  }
+ ],
+ "npz_sha256": "ef28773391e6fb955d35638c3f57a47b52320a797666784fe816655f4baf6c76"
+}

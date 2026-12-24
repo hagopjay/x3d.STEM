@@ -1,0 +1,78 @@
+{
+ "case": "cell",
+ "title": "Inside one immune cell",
+ "source": "A human macrophage (THP-1 line) by FIB-SEM with its organelles labelled by the COSEM networks, dataset jrc_macrophage-2 (OpenOrganelle, Janelia)",
+ "url": "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_macrophage-2/jrc_macrophage-2.n5/labels/",
+ "source_sha256": {
+  "pm": "45b484900758d2638d01ecacb2bdb08ac99d112cec149cce81bd79e09c57e289",
+  "er": "d5c82a37b239c1258f9ba91dbede152c1862564c3e17252ce93a561b7a0c643a",
+  "nucleus": "40e0ad433f9fcff08475c242595351e54d02dc4ec4cddbc7ac779f4098f0631b",
+  "mito": "12e4af4213cc3017730fd8e04b5882632fec92e40bd3f2521a7595295f2f2ee7",
+  "golgi": "890acd0095c182eebb3073cb4f5969c10853c5fdd6e6db1b8d5496cfb51c8a11",
+  "endo": "a3762e1f52bfda143da08ff77056432c2cb323a030872b6c74c0645145f63b26",
+  "lyso": "dd935befa13e3b5ea64a1eb144ee2529ccfdb6b237d29debf8a7bd48496d91d0",
+  "nucleus:s3": "c36a34e69b6023aa0a691f5c01eaeb5faf978be26d9a0e65f85205a12c69e89c",
+  "mito:s3": "900fe33d97633be806abd76b4333139703e30a3d83492c2bd8be12292dcf56ef"
+ },
+ "licence": "CC BY 4.0",
+ "cite": "Heinrich et al., Nature 599, 141 (2021); Xu et al., Nature 599, 147 (2021)",
+ "units": "source voxels per block, 0 to 18",
+ "labels": [
+  "pm",
+  "er",
+  "nucleus",
+  "mito",
+  "golgi",
+  "endo",
+  "lyso"
+ ],
+ "voxel_nm": [
+  192.0,
+  128.0,
+  161.28
+ ],
+ "volume_um3": {
+  "membrane": 51.38,
+  "reticulum": 187.68,
+  "nucleus": 393.45,
+  "mitochondria": 57.77,
+  "golgi": 12.08,
+  "digestion": 33.59
+ },
+ "display": "Colour and opacity follow the count. Colours tell the organelles apart; they are not in the data.",
+ "witnesses": [
+  {
+   "id": "counted",
+   "observed": 0.0037288004834582695,
+   "rule": "at most",
+   "limit": 0.005,
+   "pass": true,
+   "note": "share of labelled voxels lost at the edge that does not fill a block"
+  },
+  {
+   "id": "nucleus-finer",
+   "observed": 0.00012786782775531247,
+   "rule": "at most",
+   "limit": 0.05,
+   "pass": true,
+   "note": "nucleus volume against the same label at half the voxel size"
+  },
+  {
+   "id": "mito-finer",
+   "observed": 0.026746661362126445,
+   "rule": "at most",
+   "limit": 0.05,
+   "pass": true,
+   "note": "mitochondria volume against the same label at half the voxel size"
+  },
+  {
+   "id": "apart",
+   "observed": 0.00024011891603460762,
+   "rule": "at most",
+   "limit": 0.01,
+   "pass": true,
+   "note": "share of mitochondria that lie inside the nucleus, where there are none"
+  }
+ ],
+ "npz_sha256": "817bae62b7051eaef7f9554c868ab622887e256676f93b5dfd71ab29c57e5928"
+}

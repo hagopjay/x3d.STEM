@@ -1,0 +1,56 @@
+{
+ "case": "capsid",
+ "title": "The virus that carries gene therapy",
+ "source": "Protein Data Bank entry 1LP3, adeno-associated virus 2 capsid, X-ray diffraction",
+ "url": "https://pdbsnapshots.s3.amazonaws.com/20260101/pub/pdb/data/structures/divided/mmCIF/lp/1lp3.cif.gz",
+ "source_sha256": "2e3e30c397ae5b2f5929cb62f4f7b14874fb5f7ee890f51b757539ffd9f829d5",
+ "licence": "CC0 1.0 (wwPDB archive)",
+ "cite": "Xie et al., PNAS 99, 10405 (2002)",
+ "units": "angstrom",
+ "atoms_in_shell": 249120,
+ "outer_diameter_nm": 29.17,
+ "display": "Atoms blurred with a 2.6 angstrom Gaussian and contoured at 22 percent of the peak; colour is distance from the centre.",
+ "witnesses": [
+  {
+   "id": "copies",
+   "observed": 60.0,
+   "rule": "equals",
+   "limit": 60,
+   "pass": true,
+   "note": "an icosahedral shell with one protein per asymmetric unit"
+  },
+  {
+   "id": "rotations_are_rigid",
+   "observed": 1.132701976658268e-08,
+   "rule": "at most",
+   "limit": 2e-05,
+   "pass": true,
+   "note": "determinant 1"
+  },
+  {
+   "id": "group_closes",
+   "observed": 1.6430009672219192e-08,
+   "rule": "at most",
+   "limit": 2e-05,
+   "pass": true,
+   "note": "every product of two of the rotations is one of the 60"
+  },
+  {
+   "id": "diameter_nm",
+   "observed": 29.165806898607155,
+   "rule": "at least",
+   "limit": 24,
+   "pass": true,
+   "note": "AAV is about 26 nm across"
+  },
+  {
+   "id": "diameter_nm_max",
+   "observed": 29.165806898607155,
+   "rule": "at most",
+   "limit": 30,
+   "pass": true,
+   "note": "the same, from above"
+  }
+ ],
+ "npz_sha256": "7a6a766de04410419eeff7c05f0a805ec39b9f484c65f8283eb2c7ecae9daa59"
+}

@@ -1,0 +1,45 @@
+{
+ "case": "drum",
+ "title": "Two notes on one drum",
+ "source": "Research Loom, Resonance Loom: exact modes of a rectangular membrane, stemloom.modes.evaluate_field",
+ "url": "https://github.com/hagopjay/x3d.STEM/tree/main/studies/research-loom",
+ "licence": "original",
+ "cite": "Russell, Penn State, Rectangular Membrane Modes",
+ "units": "normalized length and time",
+ "frequencies": [
+  6.429740057785036,
+  6.88087245970716
+ ],
+ "sides": [
+  1.0,
+  1.12
+ ],
+ "display": "Height is stretched 9 times against the sides. Colour is displacement.",
+ "witnesses": [
+  {
+   "id": "wave_equation",
+   "observed": 4.440892098500626e-16,
+   "rule": "at most",
+   "limit": 1e-12,
+   "pass": true,
+   "note": "acceleration equals curvature at every sample"
+  },
+  {
+   "id": "edges_stay_put",
+   "observed": 6.6816240039669124e-18,
+   "rule": "at most",
+   "limit": 1e-15,
+   "pass": true,
+   "note": "the rim is clamped"
+  },
+  {
+   "id": "published_bank",
+   "observed": 3.469446951953614e-18,
+   "rule": "at most",
+   "limit": 1e-12,
+   "pass": true,
+   "note": "same heights as the twelve saved states of modes-beats"
+  }
+ ],
+ "npz_sha256": "29d628c2b3ca36f08f301fc50ceed2c683887bab73ee4d502ee261965768f8d1"
+}

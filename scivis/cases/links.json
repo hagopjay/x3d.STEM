@@ -1,0 +1,30 @@
+{
+ "case": "links",
+ "title": "Every circle links every other",
+ "source": "Computed here: the Hopf fibration under stereographic projection",
+ "url": "https://doi.org/10.1007/BF01457962",
+ "licence": "original",
+ "cite": "Hopf, Mathematische Annalen 104, 637 (1931)",
+ "units": "dimensionless",
+ "circles": 86,
+ "display": "Tube radius is a drawing choice. Hue is the circle's longitude on the base sphere.",
+ "witnesses": [
+  {
+   "id": "linking_number_error",
+   "observed": 1.6721513063089333e-11,
+   "rule": "at most",
+   "limit": 1e-09,
+   "pass": true,
+   "note": "Gauss linking number of 60 random pairs is 1"
+  },
+  {
+   "id": "not_round",
+   "observed": 2.110818044576734e-15,
+   "rule": "at most",
+   "limit": 1e-09,
+   "pass": true,
+   "note": "stereographic projection keeps circles round"
+  }
+ ],
+ "npz_sha256": "8bdf1c187c33516e1c5656e1811c8732094817f8635df4ef28826db50885edc5"
+}
