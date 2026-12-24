@@ -21,3 +21,7 @@ studies/research-loom/docs/assets/*.png
 
 # OBrian v1: the 41 MB of generated scenes live only in the hosted copies (docs/studies/obrian/v1/scenes); rebuild with build/build_scenes.py, bound by scenes/scene-receipts.json
 studies/obrian/v1/scenes/*.x3d
+
+# SciVis bench: the X3D files live once, in docs/studies/scivis/v1/live; the inbox is each week's own
+scivis/live/*.x3d
+scivis/inbox.json

@@ -1,0 +1,38 @@
+{
+ "case": "flow",
+ "title": "A still current, a tangled path",
+ "source": "Research Loom, Flow Loom: the ABC flow, integrated by stemloom.flow.rk4",
+ "url": "https://github.com/hagopjay/x3d.STEM/tree/main/studies/research-loom",
+ "licence": "original",
+ "cite": "Dombre et al., Journal of Fluid Mechanics 167, 353 (1986)",
+ "units": "dimensionless",
+ "tracers": 220,
+ "display": "The velocity field repeats every 2 pi; the paths are drawn unwrapped. Colour is speed.",
+ "witnesses": [
+  {
+   "id": "divergence",
+   "observed": 0.0,
+   "rule": "at most",
+   "limit": 1e-09,
+   "pass": true,
+   "note": "the fluid is neither made nor lost"
+  },
+  {
+   "id": "curl_is_velocity",
+   "observed": 4.5739634302321974e-11,
+   "rule": "at most",
+   "limit": 1e-09,
+   "pass": true,
+   "note": "the ABC flow turns everywhere along itself"
+  },
+  {
+   "id": "half_step_change",
+   "observed": 1.5464182509484363e-08,
+   "rule": "at most",
+   "limit": 1e-06,
+   "pass": true,
+   "note": "farthest any tracer moves when the time step is halved"
+  }
+ ],
+ "npz_sha256": "d009ccfdaae3c42070f11353ad22d31d1d4b61c31831b28e73f290f0112f5949"
+}

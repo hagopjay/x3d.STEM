@@ -1,0 +1,37 @@
+{
+ "case": "cloud",
+ "title": "What an average hides",
+ "source": "Research Loom, Tensor Loom: 360 observations from two clusters and one fitted ellipsoid",
+ "url": "https://github.com/hagopjay/x3d.STEM/tree/main/studies/research-loom",
+ "licence": "original",
+ "cite": "NIST/SEMATECH e-Handbook of Statistical Methods, 6.5.4",
+ "units": "arbitrary length",
+ "display": "The ellipsoid grows with the nominal Gaussian probability, which is not time.",
+ "witnesses": [
+  {
+   "id": "distances_again",
+   "observed": 7.993605777301127e-15,
+   "rule": "at most",
+   "limit": 1e-09,
+   "pass": true,
+   "note": "Mahalanobis distances from numpy's own covariance"
+  },
+  {
+   "id": "mean_distance",
+   "observed": 2.9916666666666627,
+   "rule": "at most",
+   "limit": 3.0,
+   "pass": true,
+   "note": "their mean is 3 (n - 1) / n in three dimensions"
+  },
+  {
+   "id": "loom_witnesses",
+   "observed": 1.0,
+   "rule": "equals",
+   "limit": 1,
+   "pass": true,
+   "note": "all witnesses of the Loom's own case"
+  }
+ ],
+ "npz_sha256": "b9bf5700610aee99d12f90b7a499dd94faa10aa669035f0a0e9ca4eb874ad60c"
+}
