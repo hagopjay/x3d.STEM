@@ -10,7 +10,7 @@ Every study except Kerr 2 runs on the repo's Pages site: https://hagopjay.github
 
 ## Studies
 
-**New: [SciVis bench](scivis/)** — eight pieces of science built in Blender from
+**New: [SciVis bench](scivis/)** — nine pieces of science built in Blender from
 public data, carried to X3D and back with the error measured, and a curator agent
 that looks for new scientific work in Blender and rebuilds what is worth owning.
 [Hosted page](https://hagopjay.github.io/x3d.STEM/studies/scivis/v1/) ·

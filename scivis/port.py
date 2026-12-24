@@ -1,6 +1,6 @@
 """Carry any scientific Blender file into X3D and back, and say exactly what made it.
 
-  python port.py <in> <out> [--iso 0.5] [--receipt out.json]      needs X3D_BLENDER_IO=<checkout of x3d-blender-io>
+  python port.py <in> <out> [--iso VALUE] [--receipt out.json]      needs X3D_BLENDER_IO=<checkout of x3d-blender-io>
 
 In:  .blend .x3d .glb .gltf .ply .stl .obj .usd .usdc .usda .usdz .abc, and with pyvista also .vtk .vtp .vtu .vts .vti .vtr
 Out: .x3d .blend .glb
@@ -8,7 +8,8 @@ Out: .x3d .blend .glb
 Most science in Blender now lives in geometry nodes, where the picture is made of instances, curves, point clouds and
 volumes that no object in the file holds. `flatten` turns what Blender actually evaluated into plain objects first: one
 mesh for each distinct shape and one object for each copy, which X3D writes as DEF and USE. Points stay points, curves
-without thickness become lines, and a volume becomes its isosurface, named as such in the receipt.
+without thickness become lines, and volumes stay volumes: every voxel is compared after the trip. With --iso a volume
+becomes its isosurface instead, named as such in the receipt. A .glb has no volumes, so there --iso is needed.
 
 Files from other people are opened with their scripts switched off.
 """
@@ -24,6 +25,9 @@ from mathutils import Matrix
 from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import stage  # noqa: E402
+
 IO = os.path.expanduser(os.environ.get("X3D_BLENDER_IO", "~/x3d-blender-io"))
 LIMIT = 2e-5  # largest allowed gap, as a share of the model's size
 VTK = (".vtk", ".vtp", ".vtu", ".vts", ".vti", ".vtr")
@@ -133,9 +137,29 @@ def skins(iso):
     return [o.name for o in foggy]
 
 
-def flatten(iso=0.5):
+def densities(report):
+    """Every density in the scene as plain numbers, one entry for each grid of each object that shows one."""
+    grids, out = stage.grids(), []
+    for o in [o for o in bpy.context.scene.objects if o.visible_get()]:
+        names = grids.grids_of(o)
+        for name in names:
+            values, first, background = grids.read_grid(o, name)
+            unit, middle, spacing = grids._frame(names[name], first, values.shape)
+            slot = next((s.material for s in o.material_slots if s.material), None)
+            place = o.matrix_world @ Matrix.Translation(middle) @ unit.to_4x4()
+            label = o.name if len(names) == 1 else f"{o.name}_{name}"
+            out.append({"name": label, "grid": name, "values": values, "background": background, "spacing": spacing, "place": place, "material": slot})
+            report["voxels"] += int(values.size)
+    report["volumes"] = [v["name"] for v in out]
+    return out
+
+
+def flatten(iso=None):
     """Replace the scene by plain objects holding what Blender evaluated. Returns a report of what became what."""
-    report = {"shapes": 0, "copies": 0, "points": 0, "lines": 0, "volumes_as_isosurface": skins(iso), "left_out": {}, "cameras": 0, "lights": 0}
+    report = {"shapes": 0, "copies": 0, "points": 0, "lines": 0, "volumes": [], "voxels": 0, "volumes_as_isosurface": [], "left_out": {}, "cameras": 0, "lights": 0}
+    if iso is not None:
+        report["volumes_as_isosurface"] = skins(iso)
+    foggy = [] if iso is not None else densities(report)
     deps = bpy.context.evaluated_depsgraph_get()
     shapes, plan = {}, []
     for i in deps.object_instances:
@@ -193,15 +217,43 @@ def flatten(iso=0.5):
         o = bpy.data.objects.new(name, data)
         bpy.context.scene.collection.objects.link(o)
         o.matrix_world = m
+    for v in foggy:
+        o = stage.grids().build(v["name"], v["values"], v["spacing"], v["grid"], v["background"], v["material"])
+        o.matrix_world = v["place"]
     bpy.context.view_layer.update()
     return report
 
 
+def fields():
+    """What `flatten` left as volumes: {name: (values, where the first voxel's centre and its three neighbours are)}."""
+    grids, out = stage.grids(), {}
+    for o in bpy.context.scene.objects:
+        for name, matrix in grids.grids_of(o).items():
+            values, first, _ = grids.read_grid(o, name)
+            m = np.array(o.matrix_world @ matrix)
+            corners = np.array(first) + np.vstack([np.zeros(3), np.diag(values.shape[::-1])])
+            out[o.name] = (values, corners @ m[:3, :3].T + m[:3, 3])
+    return out
+
+
+def same(before, after):
+    """(voxels that differ, largest shift of a box as a share of its size) between two sets of volumes, matched by place."""
+    wrong, moved, left = 0, 0.0, list(after.values())
+    for values, at in before.values():
+        k = min(range(len(left)), key=lambda i: (left[i][0].shape != values.shape, np.abs(left[i][1] - at).max()), default=None)
+        if k is None or left[k][0].shape != values.shape:
+            return int(sum(v.size for v, _ in before.values())), float("inf")
+        found, there = left.pop(k)
+        wrong += int((found != values).sum())
+        moved = max(moved, float(np.linalg.norm(there - at, axis=1).max() / np.linalg.norm(at[1:] - at[0], axis=1).max()))
+    return wrong + sum(v.size for v, _ in left), moved
+
+
 def geometry():
-    """Every point in the scene in world space, counting each copy."""
+    """Every point in the scene in world space, counting each copy; the voxels of a volume are not points."""
     out = []
     for o in bpy.context.scene.objects:
-        if o.type == "MESH" and len(o.data.vertices):
+        if o.type == "MESH" and len(o.data.vertices) and "voxel" not in o.data.attributes:
             co = np.empty(len(o.data.vertices) * 3, np.float32)
             o.data.vertices.foreach_get("co", co)
             m = np.array(o.matrix_world)
@@ -231,27 +283,33 @@ def apart(a, b):
     return float(max(cKDTree(b).query(a)[0].max(), cKDTree(a).query(b)[0].max()) / size)
 
 
-def port(source, target, iso=0.5):
+def port(source, target, iso=None):
     load(source)
+    if iso is None and target.lower().endswith(".glb"):
+        for o in bpy.context.scene.objects:
+            if stage.grids().grids_of(o):
+                raise SystemExit(f"{o.name} is a volume, which a .glb cannot hold: write .x3d, or give --iso for a surface")
     report = flatten(iso)
-    before = geometry()
-    if not len(before):
+    before, volumes = geometry(), fields()
+    if not len(before) and not volumes:
         raise SystemExit(f"{source}: no geometry that X3D can hold")
     write(target)
     load(target)
     flatten(iso)
-    after = geometry()
+    after, volumes_after = geometry(), fields()
+    wrong, moved = same(volumes, volumes_after)
     report |= {
         "from": os.path.basename(source),
         "to": os.path.basename(target),
         "megabytes": round(os.path.getsize(target) / 1e6, 3),
         "points_before": len(before),
         "points_after": len(after),
-        "largest_gap": apart(before, after),
+        "largest_gap": max(apart(before, after) if len(before) or len(after) else 0.0, moved),
+        "voxels_different": wrong,
         "limit": LIMIT,
         "blender": bpy.app.version_string,
     }
-    report["pass"] = bool(report["largest_gap"] <= LIMIT and not report["left_out"])
+    report["pass"] = bool(report["largest_gap"] <= LIMIT and not wrong and not report["left_out"])
     return report
 
 
@@ -293,7 +351,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("source")
     p.add_argument("target")
-    p.add_argument("--iso", type=float, default=0.5, help="threshold for volumes")
+    p.add_argument("--iso", type=float, help="turn volumes into their isosurface at this value instead")
     p.add_argument("--receipt", help="also write the report here")
     a = p.parse_args(argv)
     if os.path.abspath(a.source) == os.path.abspath(a.target):

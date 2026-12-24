@@ -7,7 +7,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "docs", "studies", "scivis", "v1")
-ORDER = ["compass", "capsid", "storm", "bridge", "links", "flow", "drum", "cloud"]
+ORDER = ["compass", "capsid", "storm", "bridge", "links", "flow", "drum", "cloud", "cell"]
 FACTS = ("title", "source", "url", "licence", "cite", "units", "display")
 
 

@@ -1,6 +1,6 @@
 """Cut the STEM segment together: python cut.py <rendered frames> <live clips> <music.wav> <out.mp4>
 
-Cycles pictures for the eight pieces, then the same pieces filmed live in X_ITE, then the end card. Words are set in Inter.
+Cycles pictures for the nine pieces, then the same pieces filmed live in X_ITE, then the end card. Words are set in Inter.
 """
 
 import json
@@ -13,8 +13,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS, W, H = 24, 854, 480
-ORDER = ["compass", "capsid", "storm", "bridge", "links", "flow", "drum", "cloud"]
-LIVE = ["storm", "capsid", "bridge", "drum"]
+ORDER = ["compass", "capsid", "storm", "bridge", "links", "flow", "drum", "cloud", "cell"]
+LIVE = ["storm", "cell", "bridge", "capsid"]
 FONT = "/usr/share/fonts/opentype/inter/"
 
 
@@ -90,12 +90,14 @@ def frames(folder, live):
         c.wait()
     with open(os.path.join(HERE, "live", "crossing.json"), encoding="utf-8") as f:
         rows = json.load(f)
-    worst, points = max(r["largest_error"] for r in rows), sum(r["points_checked"] for r in rows)
+    worst, points = max(r["largest_error"] for r in rows), sum(r.get("points_checked", 0) for r in rows)
+    voxels = sum(r.get("voxels_checked", 0) for r in rows)
 
     def ending(d):
         d.text((W / 2, 176), "Blender to X3D and back", font=font(44, "SemiBold"), fill="white", anchor="mm")
-        d.text((W / 2, 228), f"{points:,} points checked, none off by more than {worst * 1e6:.1f} parts in a million", font=font(18), fill=(214, 222, 235), anchor="mm")
-        d.text((W / 2, 392), "Janelia hemibrain, CC BY 4.0  ·  Protein Data Bank 1LP3  ·  NOAA NEXRAD  ·  Natural Earth  ·  Research Loom", font=font(13), fill=(150, 162, 182), anchor="mm")
+        d.text((W / 2, 228), f"{points:,} points, none off by more than {worst * 1e6:.1f} parts in a million", font=font(18), fill=(214, 222, 235), anchor="mm")
+        d.text((W / 2, 256), f"{voxels:,} voxels, every one unchanged", font=font(18), fill=(214, 222, 235), anchor="mm")
+        d.text((W / 2, 392), "Janelia hemibrain and OpenOrganelle, CC BY 4.0  ·  Protein Data Bank 1LP3  ·  NOAA NEXRAD  ·  Natural Earth  ·  Research Loom", font=font(13), fill=(150, 162, 182), anchor="mm")
         d.text((W / 2, 418), "github.com/hagopjay/x3d.STEM", font=font(15, "Medium"), fill=(255, 190, 120), anchor="mm")
 
     sheet, n = plate(ending), 4 * FPS

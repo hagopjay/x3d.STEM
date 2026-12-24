@@ -26,8 +26,8 @@ import stage  # noqa: E402
 
 IO = os.path.expanduser(os.environ.get("X3D_BLENDER_IO", "~/x3d-blender-io"))
 LIVE = os.path.join(HERE, "live")
-LIGHT = {"capsid": {}, "compass": {"sides": 3}, "storm": {"finer": 1}, "bridge": {"finer": 2, "steps": [59]}, "links": {"sides": 5, "every": 2}, "flow": {"sides": 4, "every": 2}, "drum": {}, "cloud": {"detail": 1}}
-AT = {"capsid": 1.0, "compass": 0.6, "storm": 0.7, "bridge": 1.0, "links": 1.0, "flow": 1.0, "drum": 0.55, "cloud": 0.75}
+LIGHT = {"capsid": {}, "compass": {"sides": 3}, "storm": {"finer": 1}, "bridge": {"finer": 2, "steps": [59]}, "links": {"sides": 5, "every": 2}, "flow": {"sides": 4, "every": 2}, "drum": {}, "cloud": {"detail": 1}, "cell": {}}
+AT = {"capsid": 1.0, "compass": 0.6, "storm": 0.7, "bridge": 1.0, "links": 1.0, "flow": 1.0, "drum": 0.55, "cloud": 0.75, "cell": 0.4}
 LAMPS = [((3.2, -3.6, 4.2), "1 0.9 0.78", 1.7), ((-3.8, 3.4, 2.6), "0.6 0.76 1", 1.5), ((-3.0, -4.4, 0.6), "0.7 0.82 1", 0.5)]
 LIMIT = 2e-5  # of the piece's own size: five significant figures and binary32 on the way
 
@@ -148,7 +148,85 @@ def kept(want):
     return sum(any(same((m["name"], m["value"]), h) for h in have) for m in want["value"])
 
 
+def boxed(values):
+    """The smallest box holding every voxel that is not zero, and where it starts: what a grid keeps of an array."""
+    at = [np.flatnonzero(values.any(axis=a)) for a in ((1, 2), (0, 2), (0, 1))]
+    cut = tuple(slice(i[0], i[-1] + 1) for i in at)
+    return values[cut], [i[0] for i in at][::-1]
+
+
+def voxels(carriers):
+    """Every voxel of every field against the case: how many are checked, how many differ, how far the boxes moved."""
+    grids, checked, wrong, moved = stage.grids(), 0, 0, 0.0
+    for c in carriers:
+        truth, first = boxed(c["truth"])
+        shape = np.array(c["truth"].shape[::-1])
+        corner = np.array(c["turn"])[:3, :3] @ ((np.array(first) - (shape - 1) / 2) * c["step"])
+        size = np.linalg.norm(shape * c["step"])
+        checked += truth.size
+        o = next((o for o in bpy.data.objects if c["object"] in grids.grids_of(o)), None)
+        if o is None:
+            wrong, moved = wrong + truth.size, float("inf")
+            continue
+        found, start, _ = grids.read_grid(o, c["object"])
+        if found.shape != truth.shape:
+            wrong, moved = wrong + truth.size, float("inf")
+            continue
+        wrong += int((found != truth).sum())
+        at = np.array(o.matrix_world @ grids.grids_of(o)[c["object"]])
+        moved = max(moved, float(np.linalg.norm(at[:3, :3] @ start + at[:3, 3] - corner) / size))
+    return checked, wrong, moved
+
+
+def cross_volume(name):
+    """The same trip for a piece whose data are densities: nothing is sampled, every voxel is compared."""
+    was = time.time()
+    stage.clear()
+    piece = pieces.load(name)()
+    piece.build(**LIGHT[name])
+    piece.pose(AT[name])
+    label = metadata(piece)
+    bpy.data.objects[piece.carriers[0]["object"]]["x3d_metadata"] = label
+    piece.cam.hide_viewport = piece.cam.hide_render = True
+    bpy.context.view_layer.update()
+    os.makedirs(LIVE, exist_ok=True)
+    path = os.path.join(LIVE, name + ".x3d")
+    write(path)
+    dress(path, piece)
+    read(path)
+    checked, wrong, moved = voxels(piece.carriers)
+    names = kept(label)
+    with tempfile.TemporaryDirectory() as folder:
+        again = os.path.join(folder, name + ".x3d")
+        write(again)
+        read(again)
+        _, wrong_again, moved_again = voxels(piece.carriers)
+    other = dict(piece.carriers[-1], truth=piece.carriers[-1]["truth"].copy())
+    z, y, x = (i[len(i) // 2] for i in np.nonzero(other["truth"]))
+    other["truth"][z, y, x] += 1
+    row = {
+        "piece": name,
+        "file": f"live/{name}.x3d",
+        "megabytes": round(os.path.getsize(path) / 1e6, 2),
+        "voxels_checked": checked,
+        "voxels_different": wrong,
+        "voxels_different_second_trip": wrong_again,
+        "largest_error": moved,
+        "largest_error_second_trip": moved_again,
+        "limit": LIMIT,
+        "changed_voxel_caught": voxels([other])[1] == 1,
+        "metadata_kept": f"{names} of {len(label['value'])}",
+        "blender": bpy.app.version_string,
+        "seconds": round(time.time() - was, 1),
+    }
+    row["pass"] = bool(not wrong and not wrong_again and max(moved, moved_again) <= LIMIT and row["changed_voxel_caught"] and names == len(label["value"]))
+    print(json.dumps(row), flush=True)
+    return row
+
+
 def cross(name):
+    if name == "cell":
+        return cross_volume(name)
     was = time.time()
     stage.clear()
     piece = pieces.load(name)()

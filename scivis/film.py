@@ -16,7 +16,7 @@ from still import cycles  # noqa: E402
 
 FPS = 24
 SECONDS = {"compass": 5}  # the opening shot; the others get four
-ORDER = ["compass", "capsid", "storm", "bridge", "links", "flow", "drum", "cloud"]
+ORDER = ["compass", "capsid", "storm", "bridge", "links", "flow", "drum", "cloud", "cell"]
 
 
 def render(folder, names, samples=8, step=1):
@@ -31,6 +31,8 @@ def render(folder, names, samples=8, step=1):
         piece = pieces.load(name)()
         piece.build()
         cycles(scene, samples)
+        if hasattr(piece, "tune"):
+            piece.tune(scene.cycles)
         was = time.time()
         for i in todo:
             piece.pose(i / (frames - 1))

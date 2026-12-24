@@ -13,7 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOLDER = os.path.realpath(os.environ.get("SCIVIS_FOLDER", HERE))
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
-PIECES = ["capsid", "compass", "storm", "bridge", "links", "flow", "drum", "cloud"]
+PIECES = ["capsid", "compass", "storm", "bridge", "links", "flow", "drum", "cloud", "cell"]
 
 
 def tool(name, text, read_only=False, **properties):
@@ -40,7 +40,7 @@ TOOLS = [
         False,
         source={"type": "string", "needed": True},
         target={"type": "string", "needed": True},
-        iso={"type": "number", "description": "threshold for volumes, 0.5 if left out"},
+        iso={"type": "number", "description": "turn volumes into their isosurface at this value instead of carrying them"},
     ),
 ]
 KINDS = {"string": str, "integer": int, "number": (int, float)}
@@ -91,7 +91,7 @@ def call(name, a):
         return run("still.py", a["piece"], min(max(a["moment"], 0), 1), fresh(a["out"]))
     if name == "cross":
         return run("cross.py", a["piece"])
-    return run("port.py", inside(a["source"]), fresh(a["target"]), "--iso", a.get("iso", 0.5))
+    return run("port.py", inside(a["source"]), fresh(a["target"]), *(["--iso", a["iso"]] if "iso" in a else []))
 
 
 def check(name, a):

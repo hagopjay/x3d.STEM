@@ -1,6 +1,6 @@
 # SciVis bench
 
-Eight pieces of science built in Blender, carried to X3D 4.0 and back, with the checks that say how we know. Beside them: the curator, an agent that looks for new scientific work in Blender and rebuilds what is worth owning.
+Nine pieces of science built in Blender, carried to X3D 4.0 and back, with the checks that say how we know. Beside them: the curator, an agent that looks for new scientific work in Blender and rebuilds what is worth owning.
 
 | Piece | Data | Checked against |
 |---|---|---|
@@ -11,6 +11,7 @@ Eight pieces of science built in Blender, carried to X3D 4.0 and back, with the 
 | Every circle links every other | computed here | Gauss linking number |
 | A still current, a tangled path | Research Loom, Flow | exact divergence and curl |
 | Two notes on one drum | Research Loom, Resonance | the wave equation, and the published bank |
+| Inside one immune cell | a whole human macrophage, FIB-SEM, Janelia, CC BY 4.0 | the same organelles at half the voxel size, and no mitochondria inside the nucleus |
 | What an average hides | Research Loom, Tensor | exact identity for the mean distance |
 
 ## Use it
@@ -26,7 +27,7 @@ python scivis/scout.py                                             # what is new
 python -m unittest discover -s scivis/tests
 ```
 
-`port.py` exists because most science in Blender now lives in geometry nodes. A plain export of such a file loses the points, bare curves and volumes that nodes make. It first turns what Blender evaluated into plain objects, keeps copies as DEF and USE, then writes, reads back and measures. Materials that only a node shader can draw are not carried. Volumes cross as one isosurface, and the report says so.
+`port.py` exists because most science in Blender now lives in geometry nodes. A plain export of such a file loses the points, bare curves and volumes that nodes make. It first turns what Blender evaluated into plain objects, keeps copies as DEF and USE, then writes, reads back and measures. Materials that only a node shader can draw are not carried. Volumes stay volumes: X3D `VolumeData` with every voxel unchanged, compared one by one. `--iso 0.5` writes a surface instead, which a `.glb` needs.
 
 ## The curator
 

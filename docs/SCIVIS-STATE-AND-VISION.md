@@ -1,12 +1,12 @@
 # Scientific visualization in X3D: where it stands and where we take it
 
-23 December 2026. "Measured" means we ran it. "Read" means it comes from a linked page or our repositories' own records. "Proposed" means nobody has built it yet.
+24 December 2026. "Measured" means we ran it. "Read" means it comes from a linked page or our repositories' own records. "Proposed" means nobody has built it yet.
 
 ## In short
 
 X3D can already hold most of what science wants to show: surfaces, lines, points, volumes, maps, human bodies, and the metadata that says where the numbers came from. What it lacks is a dependable road from the tools scientists use, and proof that nothing changed on the way.
 
-That road is what we are building. Eight scientific scenes have gone from Blender to X3D and back with the largest error under one part in a million of the scene's size, and a curator agent is written to keep finding and rebuilding the best new work. Next come native volumes, researchers' own data, and a second scientist checking the claims.
+That road is what we are building. Nine scientific scenes have gone from Blender to X3D and back. Eight are shapes, with the largest error under one part in a million of the scene's size. The ninth is a true volume, a whole human cell, and all 12,281,055 of its voxels came back unchanged. A curator agent is written to keep finding and rebuilding the best new work. Next come researchers' own data, larger data, and a second scientist checking the claims.
 
 ## 1. The standard and the browsers
 
@@ -40,14 +40,15 @@ Blender is where much of the new work appears. [Molecular Nodes](https://extensi
 | A steady flow with tangled paths | Research Loom | matches the exact curl |
 | Two notes on a drum | Research Loom | satisfies the wave equation to rounding error |
 | What an average hides | Research Loom | matches an exact identity |
+| Inside one immune cell | a human macrophage, Janelia OpenOrganelle | organelle volumes agree with the same labels at half the voxel size, and no mitochondria lie in the nucleus |
 
-**The road in both directions.** A plain export of a Blender file built with geometry nodes kept the 25 copied shapes in our test and silently lost its 200 points and its curve. A new tool, `port.py`, carries copies, points, curves and volumes, reads the result back, and reports the largest error. Volumes cross as one surface for now.
+**The road in both directions.** A plain export of a Blender file built with geometry nodes kept the 25 copied shapes in our test and silently lost its 200 points and its curve. A new tool, `port.py`, carries copies, points, curves and volumes, reads the result back, and reports the largest error. Volumes cross as volumes: x3d-blender-io now writes any Blender density as X3D VolumeData and reads it back as a density, bit for bit. We read the same file with the readers behind 3D Slicer (ITK) and ParaView (VTK), and they return the same values.
 
 **The curator.** The agent's rules, a catalogue of 19 finds, a scout that ranks new work, and seven tools for any MCP client are written. The scout has not yet run against the live sites.
 
 ## 3. What is missing
 
-1. **Volumes lose their inside.** `port.py` turns fog, scans and densities into a shell. Our Blender arsenal can already write X3D VolumeData, but the two are not joined, and x3d-blender-io does not read volumes back.
+1. **Volumes cross with one colour rule and no light.** Colour and opacity follow the density. Shaded volumes, and several fields mixed along one ray, are still ahead. A browser draws overlapping fields one after the other.
 2. **Volume colours fail validation.** The 4.0 XML schema rejects a colour-table field that X_ITE needs. OBrian hit this in every volume.
 3. **Volume pictures depend on the browser.** X_ITE stacks a fixed number of slices, so density on screen changes with the quality setting.
 4. **Node shaders do not cross.** Colour stored on points does. A look that exists only in a Blender shader does not.
@@ -68,9 +69,9 @@ Three commitments make that different from a beautiful render:
 
 | Step | What we build | Done when |
 |---|---|---|
-| **1. Publish** | Merge the SciVis bench, put the eight scenes and Research Loom on the public site, and add the STEM segment to the reel | the links open and every scene draws |
-| **2. Native volumes** | Join `port.py` to the arsenal's VolumeData writer, add volume import to x3d-blender-io, and report the schema problem to Web3D | a density grid returns from X3D with its values unchanged to the stored precision |
-| **3. Microscope to browser** | A public OME-Zarr cell image as the ninth scene | distances in X3D match the microscope's scale |
+| **1. Publish** | Merge the SciVis bench and native volumes, put the nine scenes and Research Loom on the public site, and add the STEM segment to the reel | the links open and every scene draws |
+| **2. Native volumes** | **Built.** Still to do: report the schema problem to Web3D, and light inside volumes | met: a density grid returns with every value unchanged |
+| **3. Microscope to browser** | **Built** from public label data. Still to do: read any OME-Zarr image directly | met for the cell: its voxel spacing arrives exactly |
 | **4. Bring your own data** | One page that takes a VTK, NetCDF, PDB or Blender file and returns X3D with a report | three researchers outside this project succeed without help |
 | **5. Joint test with SciBlend and ParaView** | The same dataset through three tools, compared point by point | the results are public, including the failures |
 | **6. Big data** | Tiled and streamed scenes, reduced where the data lives | a dataset over 10 GB opens in a browser within 10 seconds on a named machine |
@@ -80,10 +81,10 @@ Running through all of it, the curator looks for new work each week and rebuilds
 
 ## 6. The next three scenes
 
-- **A living cell in a volume**, from public microscope data. It forces native volumes to work.
+- **A storm you can look through**: Hurricane Harvey as the full 3D radar volume, all heights at once.
 - **The oldest light in the universe**, the Planck sky map on a sphere, after [Cosmology with Geometry Nodes](https://www.blender.org/user-stories/cosmology-with-geometry-nodes/).
 - **A bone under load**, after [BFEX](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11884921/), beside the bridge that found its own shape.
 
 ## 7. What to do first
 
-Step 1, then step 2. Publishing gives the reel something people can touch, and native volumes unlock medicine, microscopy, weather and cosmology at once.
+Step 1, then step 4. Publishing gives the reel something people can touch, and with native volumes in place the same page can take medicine, microscopy, weather and cosmology from the people who do the work.

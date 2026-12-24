@@ -159,6 +159,27 @@ def dots(name, points, radius, colors, mat, detail=1):
     return mesh(name, verts, faces, colors=np.repeat(np.asarray(colors), len(v), 0), mat=mat)
 
 
+def grids():
+    """The volume half of x3d-blender-io, which builds a Blender grid from numbers and reads one back."""
+    import importlib
+    import sys
+
+    folder = os.path.expanduser(os.environ.get("X3D_BLENDER_IO", "~/x3d-blender-io"))
+    if not os.path.exists(os.path.join(folder, "source", "volume_bridge.py")):
+        raise SystemExit("volumes need X3D_BLENDER_IO=<a checkout of x3d-blender-io that has source/volume_bridge.py>")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    return importlib.import_module("source.volume_bridge")
+
+
+def fog(name, values, spacing, stops, thick, top=None):
+    """A density as a real volume: values[z, y, x], one colour ramp (sRGB stops) and an opacity per unit length at `top`."""
+    g, field = grids(), np.linspace(0, 1, 256)
+    top = float(values.max()) if top is None else top
+    mat = g.material_for(name, name, field * top, linear(ramp(field, stops)), field * thick)
+    return g.build(name, values, spacing, name, material=mat)
+
+
 def yup(v):
     """Blender to X3D: (x, y, z) -> (x, z, -y)."""
     v = np.asarray(v)

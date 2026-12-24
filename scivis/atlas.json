@@ -27,9 +27,9 @@
    "kind": "add-on",
    "licence": "GPL-3.0",
    "technique": "OME-Zarr and TIFF stacks as volumes, isosurfaces, label masks and slice planes.",
-   "x3d_route": "port.py: volumes become a named isosurface; slices need textures",
+   "x3d_route": "port.py: volumes cross as VolumeData, voxel for voxel; slices need textures",
    "status": "next",
-   "note": "The strongest candidate for a next piece: public OME-Zarr data, and a volume route X3D also has natively.",
+   "note": "Its field now has a piece of our own, the macrophage in pieces/cell.py. Next worth learning from: reading OME-Zarr at any level.",
    "seen": "2026-12-24"
   },
   {
@@ -240,7 +240,7 @@
    "kind": "Blender feature",
    "licence": "Blender",
    "technique": "Fields and distance grids computed inside the node tree.",
-   "x3d_route": "port.py: isosurface of the evaluated grid",
+   "x3d_route": "port.py: the grid itself, as VolumeData",
    "status": "adopted",
    "note": "port.py carries node-made volumes; the specimen test holds it to that.",
    "seen": "2026-12-24"

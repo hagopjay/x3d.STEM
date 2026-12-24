@@ -10,7 +10,7 @@
   "moved_point_caught": true,
   "metadata_kept": "13 of 13",
   "blender": "5.3.1",
-  "seconds": 1.9,
+  "seconds": 2.2,
   "pass": true
  },
  {
@@ -24,7 +24,7 @@
   "moved_point_caught": true,
   "metadata_kept": "11 of 11",
   "blender": "5.3.1",
-  "seconds": 7.3,
+  "seconds": 10.1,
   "pass": true
  },
  {
@@ -38,7 +38,7 @@
   "moved_point_caught": true,
   "metadata_kept": "12 of 12",
   "blender": "5.3.1",
-  "seconds": 2.6,
+  "seconds": 3.3,
   "pass": true
  },
  {
@@ -52,7 +52,7 @@
   "moved_point_caught": true,
   "metadata_kept": "12 of 12",
   "blender": "5.3.1",
-  "seconds": 8.2,
+  "seconds": 10.3,
   "pass": true
  },
  {
@@ -80,7 +80,7 @@
   "moved_point_caught": true,
   "metadata_kept": "11 of 11",
   "blender": "5.3.1",
-  "seconds": 6.7,
+  "seconds": 9.2,
   "pass": true
  },
  {
@@ -94,7 +94,7 @@
   "moved_point_caught": true,
   "metadata_kept": "11 of 11",
   "blender": "5.3.1",
-  "seconds": 1.2,
+  "seconds": 1.6,
   "pass": true
  },
  {
@@ -108,7 +108,23 @@
   "moved_point_caught": true,
   "metadata_kept": "11 of 11",
   "blender": "5.3.1",
-  "seconds": 1.4,
+  "seconds": 1.6,
+  "pass": true
+ },
+ {
+  "piece": "cell",
+  "file": "live/cell.x3d",
+  "megabytes": 0.62,
+  "voxels_checked": 12281055,
+  "voxels_different": 0,
+  "voxels_different_second_trip": 0,
+  "largest_error": 7.771381623493926e-08,
+  "largest_error_second_trip": 7.771381623493926e-08,
+  "limit": 2e-05,
+  "changed_voxel_caught": true,
+  "metadata_kept": "12 of 12",
+  "blender": "5.3.1",
+  "seconds": 14.0,
   "pass": true
  }
 ]

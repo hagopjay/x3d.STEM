@@ -35,6 +35,8 @@ if __name__ == "__main__":
     piece.build(**kw)
     piece.pose(at)
     cycles(scene, samples, (width, round(width * 9 / 16)))
+    if hasattr(piece, "tune"):
+        piece.tune(scene.cycles)
     scene.render.filepath = out
     was = time.time()
     bpy.ops.render.render(write_still=True)

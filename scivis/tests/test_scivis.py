@@ -55,7 +55,7 @@ class Cases(unittest.TestCase):
         rows = {r["piece"]: r for r in read("live", "crossing.json")}
         self.assertEqual(set(rows), set(PIECES))
         for r in rows.values():
-            self.assertTrue(r["pass"] and r["moved_point_caught"], r["piece"])
+            self.assertTrue(r["pass"] and (r.get("moved_point_caught") or r.get("changed_voxel_caught")), r["piece"])
 
 
 class Scout(unittest.TestCase):
@@ -162,12 +162,26 @@ class Port(unittest.TestCase):
             port.specimen(at("a.blend"))
             there = port.port(at("a.blend"), at("a.x3d"))
             back = port.port(at("a.x3d"), at("b.blend"))
-            glb = port.port(at("a.x3d"), at("b.glb"))
-            self.assertEqual((there["shapes"], there["copies"], there["points"], there["lines"], there["volumes_as_isosurface"]), (4, 28, 200, 1, ["Fog"]))
+            glb = port.port(at("a.x3d"), at("b.glb"), iso=0.5)
+            with self.assertRaises(SystemExit):
+                port.port(at("a.x3d"), at("c.glb"))
+            self.assertEqual((there["shapes"], there["copies"], there["points"], there["lines"], there["volumes"], there["voxels"], glb["volumes_as_isosurface"]), (3, 27, 200, 1, ["Fog"], 32768, ["Fog"]))
             for r in (there, back, glb):
                 self.assertTrue(r["pass"], r)
             with open(at("a.x3d"), encoding="utf-8") as f:
                 self.assertEqual(f.read().count("USE=\"ME_"), 24)  # 25 copies of one ball, stored once
+
+    def test_a_changed_voxel_and_a_moved_box_are_noticed(self):
+        import numpy as np
+        import port
+
+        values, at = np.random.default_rng(1).random((4, 5, 6)), np.vstack([np.zeros(3), np.eye(3)])
+        other = values.copy()
+        other[1, 2, 3] += 1e-9
+        self.assertEqual(port.same({"a": (values, at)}, {"b": (values.copy(), at)}), (0, 0.0))
+        self.assertEqual(port.same({"a": (values, at)}, {"a": (other, at)})[0], 1)
+        self.assertGreater(port.same({"a": (values, at)}, {"a": (values, at + 0.001)})[1], port.LIMIT)
+        self.assertEqual(port.same({"a": (values, at)}, {})[0], values.size)
 
     def test_a_missing_point_is_noticed(self):
         import numpy as np
