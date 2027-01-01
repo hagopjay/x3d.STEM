@@ -272,6 +272,20 @@
    "status": "rebuilt",
    "note": "Our storm piece uses measured radar instead of a model run.",
    "seen": "2026-12-24"
+  },
+  {
+   "id": "compositing-perspective",
+   "name": "Compositing for scientific visualizations",
+   "url": "https://www.frontiersin.org/journals/bioinformatics/articles/10.3389/fbinf.2026.2021328/full",
+   "also": [],
+   "field": "structural biology",
+   "kind": "technique",
+   "licence": "CC-BY-4.0",
+   "technique": "Render passes plus custom output masks driven by data, such as B-factor or distance to the active site, recombined after the render.",
+   "x3d_route": "none for the passes; the data masks can travel as colour per vertex",
+   "status": "watch",
+   "note": "Published 11 December 2026. Good for our films; it names no data or code to rebuild from.",
+   "seen": "2026-12-27"
   }
  ]
 }
